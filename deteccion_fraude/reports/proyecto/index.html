@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Análisis de detección de fraude financiero con PCA, distancia de Mahalanobis y kernel de Christoffel-Darboux.">
+  <title>Geometría del fraude | Proyecto MCD</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Ir al inicio">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Detección de fraude</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a href="#datos">Datos</a>
+      <a href="#metodos">Métodos</a>
+      <a href="#explorador">Explorador</a>
+      <a href="#evaluacion">Evaluación</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow">Proyecto final · Matemáticas para Ciencia de Datos</p>
+        <h1>La geometría que separa una transacción normal de una anomalía.</h1>
+        <p class="hero-lead">
+          Se modelo el comportamiento legítimo de tarjetas mexicanas y se detectaron
+          observaciones atípicas con dos enfoques: distancia de Mahalanobis y el
+          kernel polinomial de Christoffel-Darboux.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#explorador">Explorar el grado del kernel</a>
+          <a class="button secondary" href="#metodos">Entender los métodos</a>
+        </div>
+      </div>
+      <aside class="hero-panel" aria-label="Resumen del experimento">
+        <p class="panel-label">Universo analizado</p>
+        <strong>100,000</strong>
+        <span>transacciones originales</span>
+        <div class="mini-grid">
+          <div><b>43</b><span>variables</span></div>
+          <div><b>1,921</b><span>operaciones en México</span></div>
+          <div><b>10</b><span>componentes PCA</span></div>
+          <div><b>2.71%</b><span>fraude en México</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section" id="datos">
+      <div class="section-heading">
+        <p class="eyebrow">Del dato crudo al espacio geométrico</p>
+        <h2>Preparación sin fuga de información</h2>
+        <p>El análisis conserva la etiqueta para evaluar, pero aprende toda transformación exclusivamente con entrenamiento.</p>
+      </div>
+      <ol class="pipeline" aria-label="Etapas de preparación de datos">
+        <li>
+          <span class="step">01</span>
+          <h3>Filtrado</h3>
+          <p>Se seleccionan las transacciones cuyo país del comercio es México y únicamente las variables numéricas.</p>
+        </li>
+        <li>
+          <span class="step">02</span>
+          <h3>Partición estratificada</h3>
+          <p>80% para entrenamiento y 20% para prueba, preservando la proporción minoritaria de fraude.</p>
+        </li>
+        <li>
+          <span class="step">03</span>
+          <h3>Estandarización</h3>
+          <p>Cada variable se centra y escala con la media y desviación aprendidas solo en entrenamiento.</p>
+        </li>
+        <li>
+          <span class="step">04</span>
+          <h3>PCA</h3>
+          <p>La SVD proyecta los datos en las primeras diez direcciones principales para reducir dimensión y redundancia.</p>
+        </li>
+      </ol>
+      <div class="split-strip">
+        <div><span>Entrenamiento</span><strong>1,536</strong><small>1,494 legítimas · 42 fraudes</small></div>
+        <div><span>Prueba final</span><strong>385</strong><small>375 legítimas · 10 fraudes</small></div>
+      </div>
+    </section>
+
+    <section class="section methods" id="metodos">
+      <div class="section-heading light">
+        <p class="eyebrow">Dos formas de medir rareza</p>
+        <h2>De una elipse a fronteras polinomiales</h2>
+      </div>
+      <div class="method-grid">
+        <article class="method-card">
+          <div class="method-number">M</div>
+          <p class="method-kicker">Modelo lineal de referencia</p>
+          <h3>Distancia de Mahalanobis</h3>
+          <div class="formula" aria-label="Distancia de Mahalanobis al cuadrado">
+            d<sub>M</sub>(x)<sup>2</sup> = (x − μ)<sup>T</sup>(Σ + εI)<sup>−1</sup>(x − μ)
+          </div>
+          <p>
+            Usa el centro y la covarianza de las transacciones legítimas. Al considerar
+            correlaciones entre variables, sus conjuntos de nivel son elipses en dos dimensiones.
+          </p>
+          <ul>
+            <li>Interpretable y eficiente.</li>
+            <li>Regularización para matrices casi singulares.</li>
+            <li>Frontera esencialmente elipsoidal.</li>
+          </ul>
+        </article>
+        <article class="method-card accent">
+          <div class="method-number">CD</div>
+          <p class="method-kicker">Modelo no lineal</p>
+          <h3>Christoffel-Darboux</h3>
+          <div class="formula" aria-label="Polinomio de Christoffel-Darboux">
+            p<sub>CD</sub>(x) = Φ(x)<sup>T</sup>(M + εI)<sup>−1</sup>Φ(x)
+          </div>
+          <p>
+            Eleva cada observación a una base de monomios. La matriz de momentos
+            empírica describe la geometría de los datos legítimos en ese nuevo espacio.
+          </p>
+          <ul>
+            <li>Captura fronteras curvas y multimodales.</li>
+            <li>El grado controla la flexibilidad.</li>
+            <li>Mayor grado implica mayor costo y riesgo de sobreajuste.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section visual-comparison">
+      <div class="section-heading">
+        <p class="eyebrow">Lectura visual</p>
+        <h2>Los percentiles se convierten en fronteras de decisión</h2>
+        <p>Las curvas corresponden a los niveles que contienen 50%, 75%, 90%, 95% y 99% de las operaciones legítimas de entrenamiento.</p>
+      </div>
+      <div class="figure-grid">
+        <figure>
+          <img src="../figures/mahalanobis_conjuntos_nivel.png" alt="Conjuntos de nivel elípticos de la distancia de Mahalanobis" loading="lazy">
+          <figcaption><b>Mahalanobis.</b> Una geometría compacta basada en media y covarianza.</figcaption>
+        </figure>
+        <figure>
+          <img src="../figures/kernel_cd_grado_2_conjuntos_nivel.png" alt="Conjuntos de nivel del kernel de Christoffel-Darboux de grado 2" loading="lazy">
+          <figcaption><b>Kernel CD, grado 2.</b> La frontera empieza a adaptarse a estructura no lineal.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section explorer" id="explorador">
+      <div class="explorer-copy">
+        <p class="eyebrow">Experimento interactivo</p>
+        <h2>Aumenta el grado. Observa cómo cambia la frontera.</h2>
+        <p>
+          En dos variables, una base de grado <em>r</em> contiene
+          <span class="inline-formula">C(r + 2, 2)</span> monomios. El gráfico muestra
+          resultados calculados en la notebook con las mismas transacciones legítimas.
+        </p>
+        <div class="control-card">
+          <div class="control-header">
+            <label for="degree">Grado del kernel</label>
+            <output id="degreeValue" for="degree">2</output>
+          </div>
+          <input id="degree" type="range" min="2" max="8" step="1" value="2">
+          <div class="ticks" aria-hidden="true"><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+          <div class="degree-stats" aria-live="polite">
+            <span>Dimensión de Φ</span>
+            <strong><span id="monomialCount">6</span> monomios</strong>
+          </div>
+          <p id="degreeInsight" class="insight">Grado 2: una frontera suave con seis términos polinomiales.</p>
+        </div>
+      </div>
+      <figure class="interactive-figure">
+        <div class="image-status"><span></span>Resultado de la notebook</div>
+        <img id="kernelImage" src="../figures/kernel_cd_grado_2_interactivo.png" alt="Kernel de Christoffel-Darboux interactivo de grado 2">
+        <figcaption>La imagen se actualiza con resultados previamente calculados; no es una simulación ilustrativa.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section evaluation" id="evaluacion">
+      <div class="section-heading">
+        <p class="eyebrow">Validación</p>
+        <h2>Una frontera útil debe probarse fuera del entrenamiento</h2>
+      </div>
+      <div class="evaluation-grid">
+        <article>
+          <span class="metric-symbol">FP</span>
+          <h3>Falso positivo</h3>
+          <p>Una operación legítima queda fuera del nivel elegido y se marca como fraude.</p>
+        </article>
+        <article>
+          <span class="metric-symbol danger">FN</span>
+          <h3>Falso negativo</h3>
+          <p>Una operación fraudulenta cae dentro de la región considerada legítima.</p>
+        </article>
+        <article class="evaluation-note">
+          <h3>El umbral es una decisión</h3>
+          <p>
+            Un percentil menor detecta más anomalías, pero genera más alertas. Uno mayor
+            protege la experiencia del cliente, aunque puede dejar pasar fraudes. La matriz
+            de confusión en <code>X_test</code> permite comparar ese intercambio.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="conclusion">
+      <p class="eyebrow">Conclusión</p>
+      <h2>No existe un grado universalmente óptimo.</h2>
+      <p>
+        Mahalanobis ofrece una línea base clara. Christoffel-Darboux añade flexibilidad
+        geométrica, pero cada incremento del grado debe justificarse con desempeño en prueba,
+        estabilidad numérica y tiempo de ejecución. La mejor frontera es la que generaliza,
+        no la que envuelve con mayor detalle al entrenamiento.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Detección de fraude financiero · MCD</span>
+    <span>Experimento reproducible desde la notebook del proyecto</span>
+  </footer>
+</body>
+</html>

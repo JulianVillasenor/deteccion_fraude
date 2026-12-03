@@ -1,0 +1,81 @@
+# Entornos virtuales y configuración local
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Python: caché, compilados y artefactos de distribución
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+
+# Pruebas, cobertura y analizadores
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Jupyter e IPython
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+# Datos descargados o derivados; conservar archivos marcadores
+deteccion_fraude/data/raw/*
+!deteccion_fraude/data/raw/.gitkeep
+deteccion_fraude/data/external/*
+!deteccion_fraude/data/external/.gitkeep
+deteccion_fraude/data/interim/*
+!deteccion_fraude/data/interim/.gitkeep
+deteccion_fraude/data/processed/*
+!deteccion_fraude/data/processed/.gitkeep
+
+# Modelos serializados y resultados temporales
+deteccion_fraude/models/*.joblib
+deteccion_fraude/models/*.pkl
+deteccion_fraude/models/*.pickle
+deteccion_fraude/models/*.onnx
+tmp/
+temp/
+*.tmp
+*.log
+
+# Documentación generada
+deteccion_fraude/docs/site/
+site/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
